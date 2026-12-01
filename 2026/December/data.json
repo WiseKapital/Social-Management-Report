@@ -2,10 +2,10 @@
   "period": "December 01-01, 2026",
   "kpis": {
     "budget": 1500,
-    "signups": 214,
+    "signups": 224,
     "users": 45,
-    "revenue": 6750,
-    "profit": 5630
+    "revenue": 5200,
+    "profit": 3700
   },
   "campaigns": [
     {
