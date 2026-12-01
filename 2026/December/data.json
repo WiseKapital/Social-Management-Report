@@ -1,7 +1,7 @@
 {
-  "period": "December 01-31, 2026",
+  "period": "December 01-01, 2026",
   "kpis": {
-    "budget": 0,
+    "budget": 1500,
     "signups": 0,
     "users": 0,
     "revenue": 0,
