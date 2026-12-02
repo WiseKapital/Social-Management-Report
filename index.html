@@ -518,15 +518,6 @@
       return list;
     }
 
-    function distributeKpisToCampaigns() {
-      if (!appData?.campaigns?.length || !appData?.kpis) return;
-      const total = Math.round(toNum(appData.kpis.budget));
-      const ordered = PLATFORMS.flatMap(p => appData.campaigns.filter(c => (c.platform || '').toLowerCase() === p.key));
-      const all = [...ordered, ...appData.campaigns.filter(c => !ordered.includes(c))];
-      const n = all.length, base = Math.floor(total / n), rem = total - base * n;
-      all.forEach((c, i) => c.budget = base + (i < rem ? 1 : 0));
-    }
-
     const createEmptyMonth = () => ({ period: getDynamicPeriodString(fromDate, toDate), kpis: { budget: 0, signups: 0, users: 0, revenue: 0, profit: 0 }, campaigns: [] });
 
     function addCampaign(platform) {
@@ -541,7 +532,6 @@
       };
       appData.campaigns.push(newCamp);
       rawMonthData?.campaigns?.push({ ...newCamp });
-      distributeKpisToCampaigns();
       renderDashboard();
       showSaveToast(`Added campaign to ${platform.toUpperCase()}. Click "Save to Git" to commit.`);
     }
@@ -552,7 +542,6 @@
       if (!confirm("Delete this campaign?")) return;
       appData.campaigns = (appData.campaigns || []).filter(c => String(c.id) !== String(id));
       if (rawMonthData?.campaigns) rawMonthData.campaigns = rawMonthData.campaigns.filter(c => String(c.id) !== String(id));
-      distributeKpisToCampaigns();
       renderDashboard();
       showSaveToast('Campaign removed. Click "Save to Git" to commit.');
     }
@@ -590,7 +579,6 @@
         showSaveToast("⏳ Committing to GitHub...");
       }
 
-      distributeKpisToCampaigns();
       const cleanData = { period: appData.period, kpis: appData.kpis, campaigns: (appData.campaigns || []).map(({ id, allocBudget, allocSpent, allocDaily, ...rest }) => rest) };
       const relPath = `${currentLoadedYear}/${currentLoadedMonth}/data.json`;
       const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${relPath}`;
@@ -695,7 +683,6 @@
         });
 
         appData = { period: getDynamicPeriodString(startD, endD), kpis: rawMonthData.kpis || { budget: 0, signups: 0, users: 0, revenue: 0, profit: 0 }, campaigns };
-        distributeKpisToCampaigns();
       } else {
         setLiveBadge(`Range (${months.length} Months)`);
         setTxt('headerPathBadge', `${months[0].year}/${months[0].monthName} – ${months[months.length - 1].year}/${months[months.length - 1].monthName}`);
@@ -762,7 +749,6 @@
       if (!isEditingAllowed() || !appData) return renderDashboard();
       appData.kpis[field] = toNum(el.innerText);
       if (rawMonthData?.kpis) rawMonthData.kpis[field] = toNum(el.innerText);
-      distributeKpisToCampaigns();
       renderDashboard();
     }
 
@@ -791,7 +777,6 @@
       c.ctr = toNum(c.impMtd) > 0 ? ((toNum(c.clicksMtd) / toNum(c.impMtd)) * 100).toFixed(1) + '%' : '0.0%';
       c.s2p = toNum(c.regMtd) > 0 ? ((toNum(c.usersMtd) / toNum(c.regMtd)) * 100).toFixed(1) + '%' : '0.0%';
 
-      distributeKpisToCampaigns();
       renderDashboard();
     }
 
@@ -927,7 +912,7 @@
                       </div>
                     </td>
                     ${ed('col-budget font-mono font-bold', c.id, 'numDays', days)}
-                    <td class="col-budget font-mono font-bold readonly-cell">$${c.budget}</td>
+                    ${ed('col-budget font-mono font-bold', c.id, 'budget', `$${c.budget}`)}
                     ${ed('col-budget font-mono font-bold', c.id, 'spent', `$${c.spent}`)}
                     <td class="col-budget font-mono font-bold readonly-cell ${getRrColorClass(c.rrBudget, c.budget)}">$${c.rrBudget}</td>
                     ${ed('col-budget font-mono font-bold', c.id, 'dailyBudget', `$${c.dailyBudget}`)}
@@ -1067,7 +1052,6 @@
 
     async function exportToExcel() {
       if (!appData?.campaigns) return;
-      distributeKpisToCampaigns();
 
       const ARGB = {
         border: 'FFD1D5DB', textDark: 'FF0F172A', textRed: 'FFDC2626', textGreen: 'FF15803D', white: 'FFFFFFFF', highlightBlue: 'FFCFE2F3',
