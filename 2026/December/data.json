@@ -36,7 +36,7 @@
       "usersRr": 4,
       "s2p": "6.3%",
       "revenue": 150,
-      "roi": "-100.0%"
+      "roi": "+188.5%"
     },
     {
       "name": "C3 Imperial Sweeps",
@@ -397,6 +397,20 @@
       "s2p": "0.0%",
       "revenue": 0,
       "roi": "0.0%"
+    }
+  ],
+  "takeaways": [
+    {
+      "main": "Strong signups, low FTD conversion: Registrations are ahead of pace (54 MTD; RR 239 vs. 224 KPI), led by IG C3 Imperial Sweeps (33) and Meta V1 Imperial Sweeps (16). However, only 1 FTD converted ($150 rev, -$21 profit), leaving S2P at 1.9%.",
+      "action": "Audit the post-signup deposit flow on Imperial Sweeps (especially IG C3's 33 signups) to identify friction, and align with brands on welcome offers/CRM follow-up to improve FTD conversion."
+    },
+    {
+      "main": "Under-paced spend & mixed ROAS: Total spend is at ~50% pace ($171 vs. $1,500 KPI; RR $757), with $0 spent on X ($420 budget) and SuperSlotz ($180). Meta V1 Imperial Sweeps is carrying ROI (+22% Meta ROI), while SP SweepzKings ($38 spent, 1 signup) lags.",
+      "action": "Shift more daily budget to V1 Imperial Sweeps, launch the pending X and SuperSlotz campaigns to catch up on spend KPI, and pause or refresh creatives on SP SweepzKings if FTDs don't appear."
+    },
+    {
+      "main": "Steep drop-off to Product Clicks: Product Clicks are well below target (71 MTD vs. 2,450 KPI; RR 314). Despite 653 Meta Clicks and 589 Product Views, only ~12% click through to the product—most notably on SP SweepzKings (3 clicks) and MGM/LC tests (0 clicks).",
+      "action": "Improve landing page load speed, CTA visibility, and ad-to-page message match on SweepzKings and MGM/LC campaigns before scaling their budgets further."
     }
   ]
 }
