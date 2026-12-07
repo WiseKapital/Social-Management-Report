@@ -26,6 +26,7 @@
     .editable-cell:hover { filter: brightness(0.95); }
     .editable-cell:focus { background-color: #FFF !important; box-shadow: inset 0 0 0 2px #2563EB !important; font-weight: 700; }
     .readonly-cell { cursor: default; user-select: none; }
+    .takeaway-cell:empty::before { content: attr(data-placeholder); color: #94A3B8; font-weight: 400; pointer-events: none; }
     .col-budget { background-color: #F4F4F4 !important; }
     .col-views { background-color: #F0F5FA !important; }
     .col-prod { background-color: #FFFBEB !important; }
@@ -287,6 +288,29 @@
         </div>
       </div>
     </div>
+
+    <!-- MAIN TAKEAWAYS -->
+    <div class="space-y-2 pt-2">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <h2 class="text-base font-bold font-display text-slate-900">Main Takeaways</h2>
+        <button id="addTakeawayBtn" onclick="addTakeawayRow()" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition flex items-center gap-1 cursor-pointer">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Add Row</span>
+        </button>
+      </div>
+      <div class="glass-card rounded-xl overflow-hidden">
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-xs border-collapse text-left">
+            <thead>
+              <tr class="bg-slate-50/70 border-b border-slate-200 text-slate-900 font-bold">
+                <th class="py-3 px-4 w-1/2 border-r border-slate-200">Main takeaways</th>
+                <th class="py-3 px-4 w-1/2">Propose action items</th>
+              </tr>
+            </thead>
+            <tbody id="takeawaysBody" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </main>
 
   <script>
@@ -527,7 +551,7 @@
       return list;
     }
 
-    const createEmptyMonth = () => ({ period: getDynamicPeriodString(fromDate, toDate), kpis: { budget: 0, signups: 0, users: 0, revenue: 0, profit: 0 }, campaigns: [] });
+    const createEmptyMonth = () => ({ period: getDynamicPeriodString(fromDate, toDate), kpis: { budget: 0, signups: 0, users: 0, revenue: 0, profit: 0 }, campaigns: [], takeaways: [{ main: '', action: '' }] });
 
     function addCampaign(platform) {
       if (!isEditingAllowed()) return alert("Editing is disabled for this date range.");
@@ -588,7 +612,12 @@
         showSaveToast("⏳ Committing to GitHub...");
       }
 
-      const cleanData = { period: appData.period, kpis: appData.kpis, campaigns: (appData.campaigns || []).map(({ id, allocBudget, allocSpent, allocDaily, ...rest }) => rest) };
+      const cleanData = {
+        period: appData.period,
+        kpis: appData.kpis,
+        campaigns: (appData.campaigns || []).map(({ id, allocBudget, allocSpent, allocDaily, ...rest }) => rest),
+        takeaways: (appData.takeaways || []).map(({ main, action }) => ({ main: String(main || ''), action: String(action || '') }))
+      };
       const relPath = `${currentLoadedYear}/${currentLoadedMonth}/data.json`;
       const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${relPath}`;
       const headers = { 'Authorization': `Bearer ${GITHUB_TOKEN}`, 'Accept': 'application/vnd.github.v3+json' };
@@ -666,6 +695,10 @@
           rawMonthData._cacheKey = key;
         }
 
+        if (!Array.isArray(rawMonthData.takeaways) || rawMonthData.takeaways.length === 0) {
+          rawMonthData.takeaways = [{ main: '', action: '' }];
+        }
+
         const totalDaysInMonth = new Date(year, monthIndex + 1, 0).getDate();
         const isCurr = year === sysToday.getFullYear() && monthIndex === sysToday.getMonth();
         const maxDays = Math.max(getBaseDaysOfData(rawMonthData, year, monthIndex), isCurr ? sysToday.getDate() : totalDaysInMonth);
@@ -691,11 +724,12 @@
           return o;
         });
 
-        appData = { period: getDynamicPeriodString(startD, endD), kpis: rawMonthData.kpis || { budget: 0, signups: 0, users: 0, revenue: 0, profit: 0 }, campaigns };
+        const takeaways = rawMonthData.takeaways.map(t => ({ main: String(t?.main || ''), action: String(t?.action || '') }));
+        appData = { period: getDynamicPeriodString(startD, endD), kpis: rawMonthData.kpis || { budget: 0, signups: 0, users: 0, revenue: 0, profit: 0 }, campaigns, takeaways };
       } else {
         setLiveBadge(`Range (${months.length} Months)`);
         setTxt('headerPathBadge', `${months[0].year}/${months[0].monthName} – ${months[months.length - 1].year}/${months[months.length - 1].monthName}`);
-        const mergedKpis = { budget: 0, signups: 0, users: 0, revenue: 0, profit: 0 }, campMap = new Map();
+        const mergedKpis = { budget: 0, signups: 0, users: 0, revenue: 0, profit: 0 }, campMap = new Map(), mergedTakeaways = [];
         let totInvolved = 0, totSel = 0;
 
         for (let idx = 0; idx < months.length; idx++) {
@@ -708,6 +742,13 @@
           if (res.status !== 'found' || !res.data) continue;
           const k = res.data.kpis || {};
           Object.keys(mergedKpis).forEach(f => mergedKpis[f] += toNum(k[f]));
+
+          if (Array.isArray(res.data.takeaways)) {
+            res.data.takeaways.forEach(t => {
+              const main = String(t?.main || ''), action = String(t?.action || '');
+              if (main.trim() || action.trim()) mergedTakeaways.push({ main, action });
+            });
+          }
 
           const isCurr = m.year === sysToday.getFullYear() && m.monthIndex === sysToday.getMonth();
           const maxM = Math.max(getBaseDaysOfData(res.data, m.year, m.monthIndex), isCurr ? sysToday.getDate() : totM);
@@ -747,7 +788,12 @@
           c.s2p = c.regMtd > 0 ? ((c.usersMtd / c.regMtd) * 100).toFixed(1) + '%' : '0.0%';
           return c;
         });
-        appData = { period: getDynamicPeriodString(startD, endD), kpis: mergedKpis, campaigns };
+        appData = {
+          period: getDynamicPeriodString(startD, endD),
+          kpis: mergedKpis,
+          campaigns,
+          takeaways: mergedTakeaways.length ? mergedTakeaways : [{ main: '', action: '' }]
+        };
       }
 
       setTxt('dateAutoInfo', appData.period);
@@ -787,6 +833,64 @@
       c.s2p = toNum(c.regMtd) > 0 ? ((toNum(c.usersMtd) / toNum(c.regMtd)) * 100).toFixed(1) + '%' : '0.0%';
 
       renderDashboard();
+    }
+
+    function handleTakeawayEdit(el, idx, field) {
+      if (!isEditingAllowed() || !appData?.takeaways?.[idx]) return;
+      const val = el.innerText === '\n' ? '' : el.innerText;
+      appData.takeaways[idx][field] = val;
+      if (rawMonthData?.takeaways?.[idx]) rawMonthData.takeaways[idx][field] = val;
+    }
+
+    function addTakeawayRow() {
+      if (!isEditingAllowed()) return alert("Editing is disabled for this date range.");
+      if (!appData) appData = createEmptyMonth();
+      if (!Array.isArray(appData.takeaways)) appData.takeaways = [];
+      appData.takeaways.push({ main: '', action: '' });
+      if (rawMonthData) {
+        if (!Array.isArray(rawMonthData.takeaways)) rawMonthData.takeaways = [];
+        rawMonthData.takeaways.push({ main: '', action: '' });
+      }
+      renderTakeaways();
+      lucide.createIcons();
+    }
+
+    function deleteTakeawayRow(idx, e) {
+      e?.stopPropagation();
+      if (!isEditingAllowed() || !appData?.takeaways) return;
+      if (appData.takeaways.length <= 1) {
+        appData.takeaways[0] = { main: '', action: '' };
+        if (rawMonthData?.takeaways) rawMonthData.takeaways = [{ main: '', action: '' }];
+      } else {
+        appData.takeaways.splice(idx, 1);
+        if (rawMonthData?.takeaways) rawMonthData.takeaways.splice(idx, 1);
+      }
+      renderTakeaways();
+      lucide.createIcons();
+    }
+
+    function renderTakeaways() {
+      const tbody = $('takeawaysBody'), addBtn = $('addTakeawayBtn');
+      if (!tbody) return;
+      const canEdit = isEditingAllowed();
+      if (addBtn) addBtn.classList.toggle('hidden', !canEdit);
+
+      const rows = (Array.isArray(appData?.takeaways) && appData.takeaways.length) ? appData.takeaways : [{ main: '', action: '' }];
+      tbody.innerHTML = rows.map((row, idx) => `
+        <tr>
+          <td class="p-0 w-1/2 border-r border-slate-200 align-top">
+            <div class="p-3.5 min-h-[48px] text-slate-800 whitespace-pre-wrap takeaway-cell ${canEdit ? 'editable-cell' : 'readonly-cell'}"
+              contenteditable="${canEdit}" ${canEdit ? 'data-placeholder="Write main takeaway..."' : ''}
+              oninput="handleTakeawayEdit(this, ${idx}, 'main')" onblur="handleTakeawayEdit(this, ${idx}, 'main')">${escHtml(row.main || '')}</div>
+          </td>
+          <td class="p-0 w-1/2 align-top relative">
+            <div class="p-3.5 ${canEdit ? 'pr-9' : ''} min-h-[48px] text-slate-800 whitespace-pre-wrap takeaway-cell ${canEdit ? 'editable-cell' : 'readonly-cell'}"
+              contenteditable="${canEdit}" ${canEdit ? 'data-placeholder="Write proposed action item..."' : ''}
+              oninput="handleTakeawayEdit(this, ${idx}, 'action')" onblur="handleTakeawayEdit(this, ${idx}, 'action')">${escHtml(row.action || '')}</div>
+            ${canEdit ? `<button onclick="deleteTakeawayRow(${idx}, event)" title="Delete row" class="absolute top-2.5 right-2.5 text-rose-500 hover:text-rose-700 p-0.5 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+          </td>
+        </tr>
+      `).join('');
     }
 
     function renderAllocationTable() {
@@ -854,6 +958,7 @@
       renderAllTables();
       syncGlobalSummaries();
       updateCharts();
+      renderTakeaways();
       lucide.createIcons();
     }
 
