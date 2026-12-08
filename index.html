@@ -294,7 +294,7 @@
     const GITHUB_TOKEN = ["ghp", "VfiGT1ji2NQLpV2Id5mnGLtRUI8F912uRwni"].join("_");
     const fullMonthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     const SCALE_FIELDS = ['spent', 'impMtd', 'metaClicks', 'productViews', 'v2p', 'clicksMtd', 'leadsMtd', 'regMtd'];
-    const KPI_FIELDS = ['budget', 'impKpi', 'clicksKpi', 'regKpi', 'usersFtp'];
+    const KPI_FIELDS = ['budget', 'impKpi', 'clicksKpi', 'leadsKpi', 'regKpi', 'usersFtp'];
 
     let appData = null, rawMonthData = null;
     let chartSignups = null, chartUsers = null, chartMetaBR = null, chartIGBR = null, chartXBR = null, chartTikTokBR = null;
@@ -536,7 +536,8 @@
         id: `camp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         name: "New Campaign", platform, highlight: false, numDays: getSelectedDaysCount(),
         budget: 0, spent: 0, rrBudget: 0, dailyBudget: 0, impKpi: 0, impMtd: 0, impRr: 0, metaClicks: 0,
-        productViews: 0, v2p: 0, clicksKpi: 0, clicksMtd: 0, clicksRr: 0, ctr: "0.0%", leadsMtd: 0,
+        productViews: 0, v2p: 0, clicksKpi: 0, clicksMtd: 0, clicksRr: 0, ctr: "0.0%",
+        leadsKpi: 0, leadsMtd: 0, leadsRr: 0,
         regKpi: 0, regMtd: 0, regRr: 0, usersFtp: 0, usersMtd: 0, usersRr: 0, s2p: "0.0%", revenue: 0, roi: "0.0%"
       };
       appData.campaigns.push(newCamp);
@@ -684,7 +685,7 @@
           o.numDays = Math.min(totalDaysInMonth, Math.max(1, toNum(c.numDays) > 0 ? toNum(c.numDays) : selDays));
           o.dailyBudget = toNum(c.dailyBudget);
           o.rrBudget = calculateAutoRR(o.spent); o.impRr = calculateAutoRR(o.impMtd);
-          o.clicksRr = calculateAutoRR(o.clicksMtd); o.regRr = calculateAutoRR(o.regMtd); o.usersRr = calculateAutoRR(o.usersMtd);
+          o.clicksRr = calculateAutoRR(o.clicksMtd); o.leadsRr = calculateAutoRR(o.leadsMtd); o.regRr = calculateAutoRR(o.regMtd); o.usersRr = calculateAutoRR(o.usersMtd);
           o.ctr = o.impMtd > 0 ? ((o.clicksMtd / o.impMtd) * 100).toFixed(1) + '%' : '0.0%';
           o.s2p = o.regMtd > 0 ? ((o.usersMtd / o.regMtd) * 100).toFixed(1) + '%' : '0.0%';
           o.roi = calculateRoi(o.revenue, o.spent);
@@ -741,7 +742,7 @@
           [...SCALE_FIELDS, 'usersMtd', 'dailyBudget', 'numDays'].forEach(f => c[f] = Math.round(toNum(c[f])));
           c.revenue = Math.round(c.revenue * 100) / 100;
           c.rrBudget = Math.round(c.spent * rrFactor); c.impRr = Math.round(c.impMtd * rrFactor);
-          c.clicksRr = Math.round(c.clicksMtd * rrFactor); c.regRr = Math.round(c.regMtd * rrFactor); c.usersRr = Math.round(c.usersMtd * rrFactor);
+          c.clicksRr = Math.round(c.clicksMtd * rrFactor); c.leadsRr = Math.round(c.leadsMtd * rrFactor); c.regRr = Math.round(c.regMtd * rrFactor); c.usersRr = Math.round(c.usersMtd * rrFactor);
           c.roi = calculateRoi(c.revenue, c.spent);
           c.ctr = c.impMtd > 0 ? ((c.clicksMtd / c.impMtd) * 100).toFixed(1) + '%' : '0.0%';
           c.s2p = c.regMtd > 0 ? ((c.usersMtd / c.regMtd) * 100).toFixed(1) + '%' : '0.0%';
@@ -782,7 +783,7 @@
       if (rawC) rawC[field] = val;
 
       c.rrBudget = calculateAutoRR(c.spent); c.impRr = calculateAutoRR(c.impMtd);
-      c.clicksRr = calculateAutoRR(c.clicksMtd); c.regRr = calculateAutoRR(c.regMtd); c.usersRr = calculateAutoRR(c.usersMtd);
+      c.clicksRr = calculateAutoRR(c.clicksMtd); c.leadsRr = calculateAutoRR(c.leadsMtd); c.regRr = calculateAutoRR(c.regMtd); c.usersRr = calculateAutoRR(c.usersMtd);
       c.ctr = toNum(c.impMtd) > 0 ? ((toNum(c.clicksMtd) / toNum(c.impMtd)) * 100).toFixed(1) + '%' : '0.0%';
       c.s2p = toNum(c.regMtd) > 0 ? ((toNum(c.usersMtd) / toNum(c.regMtd)) * 100).toFixed(1) + '%' : '0.0%';
 
@@ -870,7 +871,8 @@
         const sum = f => camps.reduce((s, c) => s + toNum(c[f]), 0);
         const totB = sum('budget'), totS = sum('spent'), totRRB = sum('rrBudget'), totDB = sum('dailyBudget');
         const totImpK = sum('impKpi'), totImpM = sum('impMtd'), totImpR = sum('impRr'), totMC = sum('metaClicks');
-        const totPV = sum('productViews'), totV2P = sum('v2p'), totCK = sum('clicksKpi'), totCM = sum('clicksMtd'), totCR = sum('clicksRr'), totLM = sum('leadsMtd');
+        const totPV = sum('productViews'), totV2P = sum('v2p'), totCK = sum('clicksKpi'), totCM = sum('clicksMtd'), totCR = sum('clicksRr');
+        const totLK = sum('leadsKpi'), totLM = sum('leadsMtd'), totLR = sum('leadsRr');
         const totRK = sum('regKpi'), totRM = sum('regMtd'), totRR = sum('regRr'), totUK = sum('usersFtp'), totUM = sum('usersMtd'), totUR = sum('usersRr'), totRev = sum('revenue');
 
         const card = document.createElement('div');
@@ -890,27 +892,27 @@
             </div>
           </div>
           <div class="glass-card rounded-xl overflow-hidden"><div class="overflow-x-auto custom-scrollbar">
-            <table class="master-table min-w-[1540px]">
+            <table class="master-table min-w-[1640px]">
               <thead>
                 <tr>
                   <th rowspan="2" class="bg-white sticky-col" style="min-width: 210px;">Campaign (Brand)</th>
                   <th colspan="5" class="bg-[#D9D9D9]">BUDGET</th><th colspan="4" class="bg-[#CFE2F3]">META VIEWS</th>
                   <th colspan="2" class="bg-[#FFF2CC]">PRODUCT VIEWS</th><th colspan="4" class="bg-[#FCE5CD]">PRODUCT CLICKS</th>
-                  <th colspan="1" class="bg-[#D0E0E3]">LEADS</th><th colspan="3" class="bg-[#D9EAD3]">REGISTRATIONS</th><th colspan="3" class="bg-[#EAD1DC]">USERS</th><th colspan="3" class="bg-[#C9DAF8]">PERFORMANCE</th>
+                  <th colspan="3" class="bg-[#D0E0E3]">LEADS</th><th colspan="3" class="bg-[#D9EAD3]">REGISTRATIONS</th><th colspan="3" class="bg-[#EAD1DC]">USERS</th><th colspan="3" class="bg-[#C9DAF8]">PERFORMANCE</th>
                 </tr>
                 <tr class="text-[10px] font-bold">
                   <th class="bg-[#E8E8E8]"># Days</th><th class="bg-[#E8E8E8]">Budget (KPI)</th><th class="bg-[#E8E8E8]">Spent</th><th class="bg-[#E8E8E8]">RR</th><th class="bg-[#E8E8E8]">Daily Budget</th>
                   <th class="bg-[#DFECF7]">Imp. (KPI)</th><th class="bg-[#DFECF7]">MTD</th><th class="bg-[#DFECF7]">RR</th><th class="bg-[#DFECF7]">Meta Clicks</th>
                   <th class="bg-[#FFF6D9]">Product Views</th><th class="bg-[#FFF6D9]">V2P</th>
                   <th class="bg-[#FDEFE0]">Clicks (KPI)</th><th class="bg-[#FDEFE0]">MTD</th><th class="bg-[#FDEFE0]">RR</th><th class="bg-[#FDEFE0]">CTR</th>
-                  <th class="bg-[#E2ECEE]">MTD</th>
+                  <th class="bg-[#E2ECEE]">Leads (KPI)</th><th class="bg-[#E2ECEE]">MTD</th><th class="bg-[#E2ECEE]">RR</th>
                   <th class="bg-[#E5F1E1]">Reg (KPI)</th><th class="bg-[#E5F1E1]">MTD</th><th class="bg-[#E5F1E1]">RR</th>
                   <th class="bg-[#F2DFE8]">Users (KPI)</th><th class="bg-[#F2DFE8]">MTD</th><th class="bg-[#F2DFE8]">RR</th>
                   <th class="bg-[#D9E5FA]">S2P</th><th class="bg-[#D9E5FA]">Revenue</th><th class="bg-[#D9E5FA]">ROI</th>
                 </tr>
               </thead>
               <tbody>
-                ${camps.length === 0 ? `<tr><td colspan="26" class="text-center py-4 text-slate-400">No campaigns for this platform</td></tr>` : camps.map(c => {
+                ${camps.length === 0 ? `<tr><td colspan="28" class="text-center py-4 text-slate-400">No campaigns for this platform</td></tr>` : camps.map(c => {
                   const rawDays = toNum(c.numDays) > 0 ? toNum(c.numDays) : curDays;
                   const days = isMulti ? rawDays : Math.min(totDaysCur, rawDays);
                   return `<tr class="hover:brightness-95">
@@ -935,7 +937,9 @@
                     ${ed('col-clicks font-mono font-bold', c.id, 'clicksMtd', toNum(c.clicksMtd).toLocaleString())}
                     <td class="col-clicks font-mono readonly-cell ${getRrColorClass(c.clicksRr, c.clicksKpi)}">${toNum(c.clicksRr).toLocaleString()}</td>
                     <td class="col-clicks font-mono font-bold readonly-cell">${c.ctr || '0.0%'}</td>
+                    ${ed('col-leads font-mono font-bold', c.id, 'leadsKpi', c.leadsKpi !== undefined ? toNum(c.leadsKpi).toLocaleString() : 0)}
                     ${ed('col-leads font-mono font-bold', c.id, 'leadsMtd', Math.max(0, Math.floor(toNum(c.leadsMtd))), true)}
+                    <td class="col-leads font-mono readonly-cell ${getRrColorClass(c.leadsRr, c.leadsKpi)}">${toNum(c.leadsRr).toLocaleString()}</td>
                     ${ed('col-regs font-mono font-bold', c.id, 'regKpi', c.regKpi !== undefined ? toNum(c.regKpi).toLocaleString() : 0)}
                     ${ed('col-regs font-mono font-bold', c.id, 'regMtd', toNum(c.regMtd).toLocaleString())}
                     <td class="col-regs font-mono readonly-cell ${getRrColorClass(c.regRr, c.regKpi)}">${toNum(c.regRr).toLocaleString()}</td>
@@ -958,7 +962,7 @@
                   <td class="col-prod">${totPV.toLocaleString()}</td><td class="col-prod">${totV2P}</td>
                   <td class="col-clicks">${Math.round(totCK).toLocaleString()}</td><td class="col-clicks">${totCM.toLocaleString()}</td>
                   <td class="col-clicks ${getRrColorClass(totCR, totCK)}">${totCR.toLocaleString()}</td><td class="col-clicks">${totImpM > 0 ? ((totCM / totImpM) * 100).toFixed(1) + '%' : '0.0%'}</td>
-                  <td class="col-leads">${Math.round(totLM).toLocaleString()}</td>
+                  <td class="col-leads">${totLK > 0 ? Math.round(totLK).toLocaleString() : '—'}</td><td class="col-leads">${Math.round(totLM).toLocaleString()}</td><td class="col-leads ${getRrColorClass(totLR, totLK)}">${Math.round(totLR).toLocaleString()}</td>
                   <td class="col-regs">${totRK > 0 ? totRK.toLocaleString() : '—'}</td><td class="col-regs">${totRM.toLocaleString()}</td><td class="col-regs ${getRrColorClass(totRR, totRK)}">${totRR.toLocaleString()}</td>
                   <td class="col-users">${totUK > 0 ? totUK.toLocaleString() : '—'}</td><td class="col-users">${totUM.toLocaleString()}</td><td class="col-users ${getRrColorClass(totUR, totUK)}">${totUR.toLocaleString()}</td>
                   <td class="col-perf">${totRM > 0 ? ((totUM / totRM) * 100).toFixed(1) + '%' : '0.0%'}</td>
@@ -1095,23 +1099,23 @@
 
       const wb = new ExcelJS.Workbook(); wb.creator = 'WiseKapital';
       const ws = wb.addWorksheet('Social Report', { views: [{ showGridLines: true }] });
-      ws.columns = [28, 10, 14, 12, 12, 14, 14, 14, 14, 14, 14, 10, 14, 12, 12, 10, 12, 14, 12, 12, 14, 12, 12, 10, 16, 16].map(width => ({ width }));
+      ws.columns = [28, 10, 14, 12, 12, 14, 14, 14, 14, 14, 14, 10, 14, 12, 12, 10, 14, 12, 12, 14, 12, 12, 14, 12, 12, 10, 16, 16].map(width => ({ width }));
 
       const subs = [
         ['# Days', ARGB.subBudget], ['Budget', ARGB.subBudget], ['Spent', ARGB.subBudget], ['RR', ARGB.subBudget], ['Daily Budget', ARGB.subBudget],
         ['Imp. (KPI)', ARGB.subViews], ['MTD', ARGB.subViews], ['RR', ARGB.subViews], ['Meta Clicks', ARGB.subViews],
         ['Product Views', ARGB.subProduct], ['V2P', ARGB.subProduct], ['Clicks (KPI)', ARGB.subClicks], ['MTD', ARGB.subClicks], ['RR', ARGB.subClicks], ['CTR', ARGB.subClicks],
-        ['MTD', ARGB.subLeads], ['Registration', ARGB.subRegs], ['MTD', ARGB.subRegs], ['RR', ARGB.subRegs], ['Users (FTP)', ARGB.subUsers], ['MTD', ARGB.subUsers], ['RR', ARGB.subUsers],
+        ['Leads (KPI)', ARGB.subLeads], ['MTD', ARGB.subLeads], ['RR', ARGB.subLeads], ['Registration', ARGB.subRegs], ['MTD', ARGB.subRegs], ['RR', ARGB.subRegs], ['Users (FTP)', ARGB.subUsers], ['MTD', ARGB.subUsers], ['RR', ARGB.subUsers],
         ['S2P', ARGB.subPerf], ['Revenue', ARGB.subPerf], ['ROI', ARGB.subPerf]
       ];
-      const groups = [[2, 6, 'BUDGET', ARGB.grpBudget], [7, 10, 'META VIEWS', ARGB.grpViews], [11, 12, 'PRODUCT VIEWS', ARGB.grpProduct], [13, 16, 'PRODUCT CLICKS', ARGB.grpClicks], [17, 17, 'LEADS', ARGB.grpLeads], [18, 20, 'REGISTRATIONS', ARGB.grpRegs], [21, 23, 'USERS', ARGB.grpUsers], [24, 26, 'PERFORMANCE', ARGB.grpPerf]];
+      const groups = [[2, 6, 'BUDGET', ARGB.grpBudget], [7, 10, 'META VIEWS', ARGB.grpViews], [11, 12, 'PRODUCT VIEWS', ARGB.grpProduct], [13, 16, 'PRODUCT CLICKS', ARGB.grpClicks], [17, 19, 'LEADS', ARGB.grpLeads], [20, 22, 'REGISTRATIONS', ARGB.grpRegs], [23, 25, 'USERS', ARGB.grpUsers], [26, 28, 'PERFORMANCE', ARGB.grpPerf]];
       const curDays = getSelectedDaysCount(), [startD, endD] = getRangeBounds();
       const isMulti = startD.getFullYear() !== endD.getFullYear() || startD.getMonth() !== endD.getMonth();
       const totDaysCur = new Date(startD.getFullYear(), startD.getMonth() + 1, 0).getDate();
 
       function buildBlock(pKey, title, bannerColor, r) {
         const camps = (appData.campaigns || []).filter(c => (c.platform || '').toLowerCase() === pKey);
-        ws.mergeCells(r, 1, r, 26);
+        ws.mergeCells(r, 1, r, 28);
         const tc = ws.getCell(r, 1);
         tc.value = `${title} (${camps.length} Campaigns) — ${appData.period}`;
         tc.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
@@ -1136,7 +1140,9 @@
             [Math.round(toNum(c.productViews)).toLocaleString(), ARGB.tintProduct, true], [toNum(c.v2p).toLocaleString(), ARGB.tintProduct, true],
             [Math.round(toNum(c.clicksKpi)).toLocaleString(), ARGB.tintClicks], [Math.round(toNum(c.clicksMtd)).toLocaleString(), ARGB.tintClicks, true],
             [Math.round(toNum(c.clicksRr)).toLocaleString(), ARGB.tintClicks, true, rrArgb(c.clicksRr, c.clicksKpi)], [c.ctr || '0.0%', ARGB.tintClicks, true],
+            [toNum(c.leadsKpi) > 0 ? Math.round(toNum(c.leadsKpi)).toLocaleString() : (c.leadsKpi ?? '—'), ARGB.tintLeads, true],
             [Math.max(0, Math.floor(toNum(c.leadsMtd))).toLocaleString(), ARGB.tintLeads, true],
+            [Math.round(toNum(c.leadsRr)).toLocaleString(), ARGB.tintLeads, true, rrArgb(c.leadsRr, c.leadsKpi)],
             [toNum(c.regKpi) > 0 ? Math.round(toNum(c.regKpi)).toLocaleString() : (c.regKpi ?? '—'), ARGB.tintRegs, true], [Math.round(toNum(c.regMtd)).toLocaleString(), ARGB.tintRegs, true],
             [Math.round(toNum(c.regRr)).toLocaleString(), ARGB.tintRegs, true, rrArgb(c.regRr, c.regKpi)],
             [toNum(c.usersFtp) > 0 ? Math.round(toNum(c.usersFtp)).toLocaleString() : (c.usersFtp ?? '—'), ARGB.tintUsers, true], [Math.round(toNum(c.usersMtd)).toLocaleString(), ARGB.tintUsers, true],
@@ -1156,7 +1162,9 @@
           [Math.round(sum('productViews')).toLocaleString(), ARGB.tintProduct, true], [Math.round(sum('v2p')).toLocaleString(), ARGB.tintProduct, true],
           [Math.round(sum('clicksKpi')).toLocaleString(), ARGB.tintClicks, true], [Math.round(sum('clicksMtd')).toLocaleString(), ARGB.tintClicks, true],
           [Math.round(sum('clicksRr')).toLocaleString(), ARGB.tintClicks, true, rrArgb(sum('clicksRr'), sum('clicksKpi'))], [sum('impMtd') > 0 ? ((sum('clicksMtd') / sum('impMtd')) * 100).toFixed(1) + '%' : '0.0%', ARGB.tintClicks, true],
+          [sum('leadsKpi') > 0 ? Math.round(sum('leadsKpi')).toLocaleString() : '—', ARGB.tintLeads, true],
           [Math.round(sum('leadsMtd')).toLocaleString(), ARGB.tintLeads, true],
+          [Math.round(sum('leadsRr')).toLocaleString(), ARGB.tintLeads, true, rrArgb(sum('leadsRr'), sum('leadsKpi'))],
           [sum('regKpi') > 0 ? Math.round(sum('regKpi')).toLocaleString() : '—', ARGB.tintRegs, true], [Math.round(sum('regMtd')).toLocaleString(), ARGB.tintRegs, true],
           [Math.round(sum('regRr')).toLocaleString(), ARGB.tintRegs, true, rrArgb(sum('regRr'), sum('regKpi'))],
           [sum('usersFtp') > 0 ? Math.round(sum('usersFtp')).toLocaleString() : '—', ARGB.tintUsers, true], [Math.round(sum('usersMtd')).toLocaleString(), ARGB.tintUsers, true],
