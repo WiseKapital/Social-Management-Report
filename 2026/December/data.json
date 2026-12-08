@@ -36,7 +36,9 @@
       "usersRr": 4,
       "s2p": "6.3%",
       "revenue": 150,
-      "roi": "+163.2%"
+      "roi": "+145.9%",
+      "leadsKpi": 236,
+      "leadsRr": 81
     },
     {
       "name": "C3 Imperial Sweeps",
@@ -66,13 +68,15 @@
       "usersRr": 0,
       "s2p": "0.0%",
       "revenue": 0,
-      "roi": "-100.0%"
+      "roi": "-100.0%",
+      "leadsKpi": 160,
+      "leadsRr": 159
     },
     {
       "name": "C2 SweepzKings",
       "platform": "meta",
       "highlight": false,
-      "numDays": 7,
+      "numDays": 2,
       "budget": 163,
       "spent": 10,
       "rrBudget": 39,
@@ -96,7 +100,9 @@
       "usersRr": 0,
       "s2p": "0.0%",
       "revenue": 0,
-      "roi": "-100.0%"
+      "roi": "-100.0%",
+      "leadsKpi": 100,
+      "leadsRr": 23
     },
     {
       "name": "TEST A",
@@ -126,7 +132,9 @@
       "usersRr": 0,
       "s2p": "0.0%",
       "revenue": 0,
-      "roi": "0.0%"
+      "roi": "0.0%",
+      "leadsKpi": 0,
+      "leadsRr": 0
     },
     {
       "name": "Retargeting",
@@ -156,7 +164,9 @@
       "usersRr": 0,
       "s2p": "0.0%",
       "revenue": 0,
-      "roi": "-100.0%"
+      "roi": "-100.0%",
+      "leadsKpi": 100,
+      "leadsRr": 27
     },
     {
       "name": "ON MGM",
@@ -186,7 +196,9 @@
       "usersRr": 0,
       "s2p": "0.0%",
       "revenue": 0,
-      "roi": "-100.0%"
+      "roi": "-100.0%",
+      "leadsKpi": 40,
+      "leadsRr": 0
     },
     {
       "name": "AB MGM",
@@ -216,7 +228,9 @@
       "usersRr": 0,
       "s2p": "0.0%",
       "revenue": 0,
-      "roi": "-100.0%"
+      "roi": "-100.0%",
+      "leadsKpi": 40,
+      "leadsRr": 0
     },
     {
       "name": "ON LC",
@@ -246,7 +260,9 @@
       "usersRr": 0,
       "s2p": "0.0%",
       "revenue": 0,
-      "roi": "-100.0%"
+      "roi": "-100.0%",
+      "leadsKpi": 40,
+      "leadsRr": 0
     },
     {
       "name": "SuperSlotz",
@@ -276,7 +292,9 @@
       "usersRr": 0,
       "s2p": "0.0%",
       "revenue": 0,
-      "roi": "0.0%"
+      "roi": "0.0%",
+      "leadsKpi": 40,
+      "leadsRr": 0
     },
     {
       "name": "SuperSlotz",
@@ -306,7 +324,9 @@
       "usersRr": 0,
       "s2p": "0.0%",
       "revenue": 0,
-      "roi": "0.0%"
+      "roi": "0.0%",
+      "leadsKpi": 40,
+      "leadsRr": 0
     },
     {
       "name": "TEST B",
@@ -336,7 +356,9 @@
       "usersRr": 0,
       "s2p": "0.0%",
       "revenue": 0,
-      "roi": "0.0%"
+      "roi": "0.0%",
+      "leadsKpi": 0,
+      "leadsRr": 0
     },
     {
       "name": "RESERVE 1",
@@ -366,7 +388,9 @@
       "usersRr": 0,
       "s2p": "0.0%",
       "revenue": 0,
-      "roi": "0.0%"
+      "roi": "0.0%",
+      "leadsKpi": 0,
+      "leadsRr": 0
     },
     {
       "name": "RESERVE 2",
@@ -389,6 +413,40 @@
       "ctr": "0.0%",
       "leadsMtd": 0,
       "regKpi": 0,
+      "regMtd": 0,
+      "regRr": 0,
+      "usersFtp": 0,
+      "usersMtd": 0,
+      "usersRr": 0,
+      "s2p": "0.0%",
+      "revenue": 0,
+      "roi": "0.0%",
+      "leadsKpi": 0,
+      "leadsRr": 0
+    },
+    {
+      "name": "EMAIL OPS",
+      "platform": "meta",
+      "highlight": false,
+      "numDays": 8,
+      "budget": 0,
+      "spent": 0,
+      "rrBudget": 0,
+      "dailyBudget": 0,
+      "impKpi": 0,
+      "impMtd": 0,
+      "impRr": 0,
+      "metaClicks": 0,
+      "productViews": 0,
+      "v2p": 0,
+      "clicksKpi": 0,
+      "clicksMtd": 0,
+      "clicksRr": 0,
+      "ctr": "0.0%",
+      "leadsKpi": 856,
+      "leadsMtd": 75,
+      "leadsRr": 291,
+      "regKpi": 224,
       "regMtd": 0,
       "regRr": 0,
       "usersFtp": 0,
