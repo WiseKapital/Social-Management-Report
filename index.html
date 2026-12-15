@@ -989,6 +989,12 @@
       setTxt('tpMtdUsers', totUsers.toLocaleString());
       setTxt('tpMtdRevenue', `$${Math.round(totRev).toLocaleString()}`);
       setTxt('tpMtdProfit', fmtMoney(totProf));
+      const tpMtdProfitEl = $('tpMtdProfit');
+      if (tpMtdProfitEl) {
+        tpMtdProfitEl.classList.toggle('text-rose-600', totProf < 0);
+        tpMtdProfitEl.classList.toggle('text-slate-900', totProf >= 0);
+      }
+      
       setTxt('tpRrBudget', `$${Math.round(totRRB).toLocaleString()}`);
       setTxt('tpRrSignups', totRRSign.toLocaleString());
       setTxt('tpRrUsers', totRRUsers.toLocaleString());
